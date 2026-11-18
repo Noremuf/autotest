@@ -89,12 +89,26 @@ const LETTRES = "ABCDEF";
 const page = document.getElementById("page"), nav = document.getElementById("nav");
 document.getElementById("titre").textContent = DONNEES.titre;
 
+// ^{87}Sr, X^{w}, N_{0} : exposants et indices
+function exposants(s) {
+  const f = document.createDocumentFragment(), re = /([\^_])\{([^{}]*)\}/g;
+  let m, fin = 0;
+  while ((m = re.exec(s))) {
+    f.append(s.slice(fin, m.index));
+    const e = document.createElement(m[1] === "^" ? "sup" : "sub");
+    e.textContent = m[2];
+    f.append(e);
+    fin = re.lastIndex;
+  }
+  f.append(s.slice(fin));
+  return f;
+}
 function el(tag, attrs, ...enfants) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
     if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
   }
-  for (const x of enfants) if (x !== null && x !== undefined) e.append(x);
+  for (const x of enfants) if (x !== null && x !== undefined) e.append(typeof x === "string" ? exposants(x) : x);
   return e;
 }
 function melange(t) { t = t.slice(); for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return t; }
